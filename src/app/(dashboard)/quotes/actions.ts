@@ -1,9 +1,9 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { calculateQuoteTotal } from "@/lib/calculations/quote-calculations";
-import { createTestQuoteSeed } from "@/lib/seed/create-test-quote";
+
 import { createClient } from "@/lib/supabase/server";
 import { quoteSchema } from "@/lib/validations/quote";
 import type { QuoteStatus } from "@/types/quote";
@@ -155,19 +155,7 @@ function itemPayloads(userId: string, quoteId: string, quote: ReturnType<typeof 
   }));
 }
 
-export async function createDevelopmentSeedQuote() {
-  if (process.env.NODE_ENV !== "development") {
-    redirect("/quotes");
-  }
 
-  const { supabase, user } = await getUserOrRedirect();
-  const { quoteId: seedQuoteId } = await createTestQuoteSeed(supabase, user.id);
-
-  revalidatePath("/quotes");
-  revalidatePath(`/quotes/${seedQuoteId}`);
-  redirect(`/quotes/${seedQuoteId}`);
-
-}
 
 export async function createQuote(_previousState: QuoteActionState = defaultState, formData: FormData): Promise<QuoteActionState> {
   const { supabase, user } = await getUserOrRedirect();
